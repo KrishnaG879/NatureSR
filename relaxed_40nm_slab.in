@@ -1,0 +1,58 @@
+units           metal
+atom_style      charge
+read_data       flat_slab_corrected.data
+
+# Corrected masses
+mass 1 208.9804      # Bi
+mass 2 35.45         # Cl
+mass 3 14.007        # N
+mass 4 1.008         # H
+mass 5 12.011        # C
+
+pair_style      lj/cut/coul/long 15.0
+
+# Corrected pair_coeffs
+pair_coeff 1 1 0.0100 3.50      # Bi-Bi
+pair_coeff 1 2 0.0450 3.70      # Bi-Cl
+pair_coeff 1 3 0.0550 3.40      # Bi-N
+pair_coeff 1 4 0.0250 3.00      # Bi-H
+pair_coeff 1 5 0.0500 3.60      # Bi-C
+
+pair_coeff 2 2 0.0700 3.40      # Cl-Cl
+pair_coeff 2 3 0.0600 3.10      # Cl-N
+pair_coeff 2 4 0.0400 2.60      # Cl-H
+pair_coeff 2 5 0.0600 3.30      # Cl-C
+
+pair_coeff 3 3 0.0700 3.30      # N-N
+pair_coeff 3 4 0.0600 3.10      # N-H
+pair_coeff 3 5 0.0650 3.20      # N-C
+
+pair_coeff 4 4 0.0300 2.50      # H-H
+pair_coeff 4 5 0.0350 2.75      # H-C
+
+pair_coeff 5 5 0.0700 3.40      # C-C
+
+kspace_style    pppm 1.0e-4
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes one 4000 page 100000
+
+# === Optional: initialize velocities (not needed for minimization) ===
+# velocity      all create 300.0 12345 mom yes rot yes dist gaussian
+
+# === Relax cell if needed ===
+fix             1 all box/relax iso 0.0 vmax 0.001
+
+# === Energy minimization ===
+min_style       cg
+minimize        1.0e-6 1.0e-8 5000 100000
+
+# === Output ===
+thermo          10
+thermo_style    custom step pe etotal press
+
+dump            1 all custom 100 flat_minimized.lammpstrj id type q x y z 
+dump_modify     1 sort id
+
+write_data      relaxed_40nm_slab.data pair ij
+
